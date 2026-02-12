@@ -1,0 +1,143 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.br.senai.ads3.agenda_fatesg.controllers;
+
+import com.br.senai.ads3.agenda_fatesg.domains.Contato;
+
+import javax.swing.*;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ *
+ * @author Clayton
+ */
+public class ContatoController implements IContatoCrudController{
+
+    final String fileName = "Agenda.txt";
+
+    @Override
+    public boolean insert(Contato contato) {
+        try {
+            File arquivo = new File(fileName);
+
+            if (!arquivo.exists()) {
+                arquivo.createNewFile();
+            }
+
+            List<String> linhas = java.nio.file.Files.readAllLines(arquivo.toPath());
+
+            for (String linha : linhas) {
+                String[] registro = linha.split(";");
+
+                String nomeSalvo = registro[0];
+                String status = registro[3];
+
+                if (nomeSalvo.equalsIgnoreCase(contato.getNome())
+                        && status.equalsIgnoreCase("ativo")) {
+
+                    JOptionPane.showMessageDialog(null,
+                            "Erro: O nome '" + contato.getNome() + "' já está cadastrado!");
+
+                    return false;
+                }
+            }
+
+            String registro = contato.getNome() + ";"
+                    + contato.getTelefone() + ";"
+                    + contato.getEmail() + ";ativo"
+                    + System.lineSeparator();
+
+            java.nio.file.Files.write(
+                    arquivo.toPath(),
+                    java.util.Arrays.asList(registro),
+                    java.nio.file.StandardOpenOption.APPEND
+            );
+
+            return true;
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Erro ao salvar");
+            return false;
+        }    }
+
+    @Override
+    public boolean update(Contato contato) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public boolean delete(Contato contato) {
+        try {
+            File arquivo = new File(fileName);
+
+            List<String> linhas = java.nio.file.Files.readAllLines(arquivo.toPath());
+
+            linhas.removeIf(l -> {
+                String[] d = l.split(";");
+                return d[0].equals(contato.getNome())
+                        && d[1].equals(contato.getTelefone())
+                        && d[2].equals(contato.getEmail());
+            });
+
+            java.nio.file.Files.write(arquivo.toPath(), linhas);
+
+            return true;
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(null, "Erro ao excluir");
+            return false;
+        }
+    }
+
+    @Override
+    public List<Contato> searchAll() {
+        List<Contato> result = new ArrayList<>();
+
+        try {
+            File arquivo = new File(fileName);
+
+            if (!arquivo.exists()) {
+                arquivo.createNewFile();
+            }
+
+            BufferedReader leitor = new BufferedReader(new FileReader(arquivo));
+            String linha;
+
+            while ((linha = leitor.readLine()) != null) {
+                String[] dados = linha.split(";");
+
+                if (dados.length >= 4 && dados[3].equalsIgnoreCase("ativo")) {
+                    Contato contato = new Contato(dados[0], dados[1], dados[2]);
+                    result.add(contato);
+                }
+            }
+
+            leitor.close();
+
+            Collections.reverse(result);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Erro ao ler arquivo");
+        }
+
+        return result;
+    }
+
+    @Override
+    public boolean exists(Contato contato) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+    
+    
+    
+}
