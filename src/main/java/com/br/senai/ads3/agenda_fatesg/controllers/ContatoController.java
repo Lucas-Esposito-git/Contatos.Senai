@@ -36,36 +36,41 @@ public class ContatoController implements IContatoCrudController{
             List<String> linhas = java.nio.file.Files.readAllLines(arquivo.toPath());
 
             for (String linha : linhas) {
+
+                if (linha.trim().isEmpty()) continue;
+
                 String[] registro = linha.split(";");
 
-                String nomeSalvo = registro[0];
-                String status = registro[3];
 
-                if (nomeSalvo.equalsIgnoreCase(contato.getNome())
-                        && status.equalsIgnoreCase("ativo")) {
+                if (registro.length >= 4) {
+                    String nomeSalvo = registro[0];
+                    String status = registro[3];
 
-                    JOptionPane.showMessageDialog(null,
-                            "Erro: O nome '" + contato.getNome() + "' já está cadastrado!");
-
-                    return false;
+                    if (nomeSalvo.equalsIgnoreCase(contato.getNome())
+                            && status.equalsIgnoreCase("ativo")) {
+                        JOptionPane.showMessageDialog(null, "Erro: O nome '" + contato.getNome() + "' já está cadastrado!");
+                        return false;
+                    }
                 }
             }
 
-            String registro = contato.getNome() + ";"
+
+            String novoRegistro = contato.getNome() + ";"
                     + contato.getTelefone() + ";"
-                    + contato.getEmail() + ";ativo"
-                    + System.lineSeparator();
+                    + contato.getEmail() + ";ativo";
 
             java.nio.file.Files.write(
                     arquivo.toPath(),
-                    java.util.Arrays.asList(registro),
+                    java.util.Arrays.asList(novoRegistro),
                     java.nio.file.StandardOpenOption.APPEND
             );
 
             return true;
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao salvar");
+
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Erro ao salvar: " + e.getMessage());
             return false;
         }    }
 
