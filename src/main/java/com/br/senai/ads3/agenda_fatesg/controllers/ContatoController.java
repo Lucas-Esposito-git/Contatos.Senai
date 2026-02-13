@@ -56,8 +56,8 @@ public class ContatoController implements IContatoCrudController{
 
 
             String novoRegistro = contato.getNome() + ";"
-                    + contato.getTelefone() + ";"
-                    + contato.getEmail() + ";ativo";
+                    + contato.getEmail() + ";"
+                    + contato.getTelefone() + ";ativo";
 
             java.nio.file.Files.write(
                     arquivo.toPath(),
@@ -76,7 +76,34 @@ public class ContatoController implements IContatoCrudController{
 
     @Override
     public boolean update(Contato contato) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        try {
+            File arquivo = new File(fileName);
+            if (!arquivo.exists()) return false;
+
+            List<String> linhas = java.nio.file.Files.readAllLines(arquivo.toPath());
+            List<String> novasLinhas = new ArrayList<>();
+System.out.println(contato.getNome()+contato.getEmail());
+            for (String linha : linhas) {
+                String[] registro = linha.split(";");
+                if (registro.length >= 1 && registro[0].equalsIgnoreCase(contato.getNome())) {
+                    String linhaAtualizada = contato.getNome() + ";"
+                            + contato.getEmail() + ";"
+                            + contato.getTelefone() + ";ativo";
+                    novasLinhas.add(linhaAtualizada);
+                } else {
+                    System.out.println("entrei aqui");
+                    novasLinhas.add(linha);
+                }
+            }
+            System.out.println(contato.getNome()+contato.getEmail());
+            java.nio.file.Files.write(arquivo.toPath(), novasLinhas);
+            return true;
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Erro ao atualizar: " + e.getMessage());
+            return false;
+        }
     }
 
     @Override

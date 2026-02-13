@@ -232,16 +232,16 @@ public class Form_Listagem extends javax.swing.JFrame {
             if (linha != -1) {
                 // Pega os dados da linha selecionada
                 String nome = (String) grid.getModel().getValueAt(linha, 0);
-                if(nome == null) nome = "";                
-                String email = (String) grid.getModel().getValueAt(linha, 1);
-                if(email == null) email = "";
-                String telefone = (String) grid.getModel().getValueAt(linha, 2);
+                if(nome == null) nome = "";
+                String telefone = (String) grid.getModel().getValueAt(linha, 1);
                 if(telefone == null) telefone = "";
+                String email = (String) grid.getModel().getValueAt(linha, 2);
+                if(email == null) email = "";
 
                 // Abre a tela de cadastro passando os dados
                 Form_Cadastro cadastro = new Form_Cadastro(TipoTela.EDIT, new Contato(nome, email, telefone));
                 cadastro.setVisible(true);
-                this.dispose(); 
+                this.dispose();
             }
         }
     }//GEN-LAST:event_gridMouseClicked
@@ -267,10 +267,10 @@ public class Form_Listagem extends javax.swing.JFrame {
         int modelo = grid.convertRowIndexToModel(linha);
 
         String nome = (String) grid.getModel().getValueAt(modelo, 0);
-        String email = (String) grid.getModel().getValueAt(modelo, 1);
-        String telefone = (String) grid.getModel().getValueAt(modelo, 2);
+        String telefone = (String) grid.getModel().getValueAt(modelo, 1);
+        String email = (String) grid.getModel().getValueAt(modelo, 2);
 
-        Contato contato = new Contato(nome, email, telefone);
+        Contato contato = new Contato(nome, telefone, email);
 
         controller.delete(contato);
 
