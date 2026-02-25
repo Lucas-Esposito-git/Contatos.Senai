@@ -215,8 +215,17 @@ public class Form_Cadastro extends javax.swing.JFrame {
     private void btnGravarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGravarActionPerformed
         // TODO add your handling code here:
         String nome = edtNome.getText().trim();
-        String telefone = edtTelefone.getText().trim();
+        String telefone = edtTelefone.getText().trim().replaceAll("\\D", ""); // Remove parênteses e traços se houver
         String email = edtEmail.getText().trim();
+
+        // VALIDAÇÃO DOS 11 DÍGITOS
+        if (telefone.length() != 11) {
+            JOptionPane.showMessageDialog(this,
+                    "Telefone incompleto! Insira os 11 dígitos (DDD + Número).",
+                    "Aviso",
+                    JOptionPane.WARNING_MESSAGE);
+            return; // Para a execução aqui e não salva
+        }
 
         Contato contato = new Contato(nome, email, telefone);
 

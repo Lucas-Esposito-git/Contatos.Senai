@@ -1,2 +1,3 @@
-jbh;asd@gmail.com;123123;ativo
-asdasda;asd@gmail.com;12312;ativo
+Lucas Gabriel Esposito de Oliveira;lucasesposito270207@gmail.com;(62) 9 8436-8510;ativo
+Filipe Estevão Esposito;filipe@gmail.com;62985274727;ativo
+Bruna Alexandra Fernandes Jesus;bruna@gmail.com;62987878755;ativo

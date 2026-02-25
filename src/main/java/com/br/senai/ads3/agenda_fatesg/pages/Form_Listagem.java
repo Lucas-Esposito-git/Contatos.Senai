@@ -261,21 +261,25 @@ public class Form_Listagem extends javax.swing.JFrame {
     private void btnDeletActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeletActionPerformed
         // TODO add your handling code here:
 
-        int linha = grid.getSelectedRow();
-        if (linha == -1) return;
+        int linhaVisual = grid.getSelectedRow();
+        if (linhaVisual == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione um contato para deletar!");
+            return;
+        }
 
-        int modelo = grid.convertRowIndexToModel(linha);
+        int modeloIndice = grid.convertRowIndexToModel(linhaVisual);
 
-        String nome = (String) grid.getModel().getValueAt(modelo, 0);
-        String telefone = (String) grid.getModel().getValueAt(modelo, 1);
-        String email = (String) grid.getModel().getValueAt(modelo, 2);
+        String nome = grid.getModel().getValueAt(modeloIndice, 0).toString();
+        String telefone = grid.getModel().getValueAt(modeloIndice, 1).toString();
+        String email = grid.getModel().getValueAt(modeloIndice, 2).toString();
 
-        Contato contato = new Contato(nome, telefone, email);
+        Contato contato = new Contato(nome, email, telefone);
 
-        controller.delete(contato);
-
-        carregarDados();
-
+        if (controller.delete(contato)) {
+            JOptionPane.showMessageDialog(this, "Contato excluído!");
+        } else {
+            JOptionPane.showMessageDialog(this, "Erro ao excluir no arquivo.");
+        }
     }//GEN-LAST:event_btnDeletActionPerformed
 
     private void edtFiltroNomeKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_edtFiltroNomeKeyReleased
@@ -339,17 +343,38 @@ public class Form_Listagem extends javax.swing.JFrame {
     // End of variables declaration//GEN-END:variables
 
     private void carregarDados() {
-        List<Contato> contatos = this.controller.searchAll();
-
         DefaultTableModel modelo = (DefaultTableModel) grid.getModel();
-        modelo.setNumRows(0);
+        modelo.setNumRows(0); // Limpa a tabela antes de carregar
 
-        for (int i = 0; i < contatos.size(); i++) {
-            String[] linha = new String[3];
-            linha[0] = contatos.get(i).getNome();
-            linha[1] = contatos.get(i).getTelefone();
-            linha[2] = contatos.get(i).getEmail();
-            modelo.addRow(Arrays.copyOfRange(linha, 0, 3));
+        List<Contato> lista = controller.searchAll();
+
+        for (Contato c : lista) {
+            String tel = c.getTelefone();
+            String telFormatado = tel;
+
+            if (tel != null && tel.length() == 11) {
+                telFormatado = "(" + tel.substring(0, 2) + ") " +
+                        tel.substring(2, 3) + " " +
+                        tel.substring(3, 7) + "-" +
+                        tel.substring(7);
+            }
+
+            modelo.addRow(new Object[]{
+                    c.getNome(),
+                    telFormatado,
+                    c.getEmail()
+            });
         }
+    }
+
+    private String formatarTelefone(String tel) {
+        if (tel == null || tel.length() != 11) return tel; // Se estiver errado, retorna original
+
+        // Máscara: (00) 0 0000-0000
+        return String.format("(%s) %s %s-%s",
+                tel.substring(0, 2),   // DDD
+                tel.substring(2, 3),   // O nono dígito (o 9)
+                tel.substring(3, 7),   // Primeira parte
+                tel.substring(7));     // Segunda parte
     }
 }

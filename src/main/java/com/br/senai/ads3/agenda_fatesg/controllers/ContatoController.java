@@ -110,22 +110,34 @@ System.out.println(contato.getNome()+contato.getEmail());
     public boolean delete(Contato contato) {
         try {
             File arquivo = new File(fileName);
+            if (!arquivo.exists()) return false;
 
             List<String> linhas = java.nio.file.Files.readAllLines(arquivo.toPath());
 
-            linhas.removeIf(l -> {
+            // Limpamos o que veio da tela para comparação
+            String nomeBusca = contato.getNome().trim();
+            String emailBusca = contato.getEmail().trim();
+            String telBusca = contato.getTelefone().replaceAll("\\D", "");
+
+            boolean removeu = linhas.removeIf(l -> {
                 String[] d = l.split(";");
-                return d[0].equals(contato.getNome())
-                        && d[1].equals(contato.getTelefone())
-                        && d[2].equals(contato.getEmail());
+                if (d.length < 3) return false;
+
+                // No arquivo a ordem é: 0:Nome, 1:Email, 2:Telefone
+                String nomeArq = d[0].trim();
+                String emailArq = d[1].trim();
+                String telArq = d[2].trim().replaceAll("\\D", "");
+
+                return nomeArq.equalsIgnoreCase(nomeBusca) &&
+                        emailArq.equalsIgnoreCase(emailBusca) &&
+                        telArq.equals(telBusca);
             });
 
-            java.nio.file.Files.write(arquivo.toPath(), linhas);
-
-            return true;
-
+            if (removeu) {
+                java.nio.file.Files.write(arquivo.toPath(), linhas);
+            }
+            return removeu;
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao excluir");
             return false;
         }
     }
